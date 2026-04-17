@@ -1,18 +1,20 @@
 # radar
 
-A keyboard-driven terminal feed aggregator for developers — Reddit, GitHub Issues, Kaggle datasets, and RSS/Atom, unified in a single TUI.
-
 ![Go version](https://img.shields.io/badge/go-1.25%2B-00ADD8?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-A7C080?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20windows-859289?style=flat-square)
+
+The next side project, open-source contribution, or dataset worth exploring is out there — scattered across browser tabs you never get around to checking.
+
+radar is a keyboard-driven terminal feed aggregator that pulls Reddit, GitHub Issues, Kaggle datasets, and RSS/Atom feeds into one distraction-free TUI. No ads, no algorithmic ranking, no tab switching — just the signal you configured, arriving on its own schedule.
 
 ---
 
 ## Overview
 
-radar polls multiple data sources on configurable intervals and surfaces new content in a unified terminal interface. Items are persisted locally in SQLite, so read/unread state survives across sessions and startup is instant — no waiting for network fetches on launch.
+radar polls each source concurrently on a configurable interval and persists items in a local SQLite database. Read/unread state survives across sessions and startup is instant — no waiting for network fetches on launch.
 
-Sources can be added or removed from inside the TUI at any time. Changes take effect immediately without restarting.
+Sources can be added or removed directly from the TUI. Changes take effect immediately without restarting.
 
 ---
 
