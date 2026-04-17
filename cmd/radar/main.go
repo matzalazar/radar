@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path/filepath"
@@ -16,6 +18,21 @@ import (
 )
 
 func main() {
+	debug := flag.Bool("debug", false, "write logs to ~/.local/share/radar/radar.log")
+	flag.Parse()
+
+	if *debug {
+		if lp, err := logFilePath(); err == nil {
+			if f, err := os.OpenFile(lp, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644); err == nil {
+				log.SetOutput(f)
+				defer f.Close()
+				log.Printf("radar starting — log: %s", lp)
+			}
+		}
+	} else {
+		log.SetOutput(io.Discard)
+	}
+
 	cfgPath := configPath()
 
 	_, statErr := os.Stat(cfgPath)
@@ -26,6 +43,8 @@ func main() {
 		fmt.Fprintf(os.Stderr, "radar: load config: %v\n", err)
 		os.Exit(1)
 	}
+
+	log.Printf("config: %s | db: %s | sources: %d", cfgPath, cfg.General.DBPath, len(cfg.Sources))
 
 	store, err := core.OpenStore(cfg.General.DBPath)
 	if err != nil {
@@ -41,6 +60,10 @@ func main() {
 	srcs, srcErrs := sources.BuildSources(cfg.Sources)
 	for _, err := range srcErrs {
 		fmt.Fprintf(os.Stderr, "radar: warning: skipping source: %v\n", err)
+		log.Printf("skipping source: %v", err)
+	}
+	for _, src := range srcs {
+		log.Printf("source ready: %s (interval: %s)", src.ID(), src.PollInterval())
 	}
 
 	scheduler := core.NewScheduler(srcs, store)
@@ -60,7 +83,6 @@ func main() {
 		tea.WithMouseCellMotion(),
 	)
 
-	// Wire the program into the scheduler so fetch results reach the TUI.
 	scheduler.SetProgram(program)
 	scheduler.Start(ctx, cfg.General.PollOnStartup)
 	defer scheduler.Stop()
@@ -68,6 +90,18 @@ func main() {
 	if _, err := program.Run(); err != nil {
 		log.Fatalf("radar: program error: %v", err)
 	}
+}
+
+func logFilePath() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(home, ".local", "share", "radar")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "radar.log"), nil
 }
 
 // configPath returns the path to radar.toml, checking (in order):
