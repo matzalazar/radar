@@ -60,6 +60,9 @@ func OpenStore(dbPath string) (*Store, error) {
 	if _, err := db.Exec(schema); err != nil {
 		return nil, fmt.Errorf("store: apply schema: %w", err)
 	}
+	// Idempotent migrations for existing databases.
+	_, _ = db.Exec(`ALTER TABLE items ADD COLUMN saved INTEGER NOT NULL DEFAULT 0`)
+	_, _ = db.Exec(`CREATE INDEX IF NOT EXISTS idx_items_saved ON items(saved)`)
 	return &Store{db: db}, nil
 }
 
@@ -73,9 +76,9 @@ func (s *Store) Close() error {
 func (s *Store) SaveItems(ctx context.Context, items []Item) (int, error) {
 	const q = `
 INSERT OR IGNORE INTO items
-	(id, source_id, source_name, external_id, title, url, summary, tags, published_at, seen_at, read, metadata)
+	(id, source_id, source_name, external_id, title, url, summary, tags, published_at, seen_at, read, saved, metadata)
 VALUES
-	(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
@@ -111,6 +114,7 @@ VALUES
 			item.PublishedAt.Unix(),
 			item.SeenAt.Unix(),
 			boolToInt(item.Read),
+			boolToInt(item.Saved),
 			string(metaJSON),
 		)
 		if err != nil {
@@ -130,7 +134,7 @@ VALUES
 func (s *Store) LoadItems(ctx context.Context, filter ItemFilter) ([]Item, error) {
 	where, args := filter.toSQL()
 	q := `SELECT id, source_id, source_name, external_id, title, url, summary, tags,
-	             published_at, seen_at, read, metadata
+	             published_at, seen_at, read, saved, metadata
 	      FROM items` + where + ` ORDER BY published_at DESC LIMIT 500`
 
 	rows, err := s.db.QueryContext(ctx, q, args...)
@@ -146,19 +150,21 @@ func (s *Store) LoadItems(ctx context.Context, filter ItemFilter) ([]Item, error
 			publishedAt int64
 			seenAt      int64
 			readInt     int
+			savedInt    int
 			tagsJSON    string
 			metaJSON    string
 		)
 		if err := rows.Scan(
 			&item.ID, &item.SourceID, &item.SourceName, &item.ExternalID,
 			&item.Title, &item.URL, &item.Summary, &tagsJSON,
-			&publishedAt, &seenAt, &readInt, &metaJSON,
+			&publishedAt, &seenAt, &readInt, &savedInt, &metaJSON,
 		); err != nil {
 			return nil, fmt.Errorf("store: scan row: %w", err)
 		}
 		item.PublishedAt = time.Unix(publishedAt, 0)
 		item.SeenAt = time.Unix(seenAt, 0)
 		item.Read = readInt != 0
+		item.Saved = savedInt != 0
 		if err := json.Unmarshal([]byte(tagsJSON), &item.Tags); err != nil {
 			item.Tags = nil
 		}
@@ -203,6 +209,18 @@ func (s *Store) MarkRead(ctx context.Context, itemID string) error {
 	return nil
 }
 
+// ToggleSaved flips the saved flag on a single item and returns the new state.
+func (s *Store) ToggleSaved(ctx context.Context, itemID string) (bool, error) {
+	if _, err := s.db.ExecContext(ctx, `UPDATE items SET saved = NOT saved WHERE id = ?`, itemID); err != nil {
+		return false, fmt.Errorf("store: toggle saved: %w", err)
+	}
+	var saved int
+	if err := s.db.QueryRowContext(ctx, `SELECT saved FROM items WHERE id = ?`, itemID).Scan(&saved); err != nil {
+		return false, fmt.Errorf("store: get saved: %w", err)
+	}
+	return saved != 0, nil
+}
+
 // SetSourceState records the result of the last fetch for a source.
 func (s *Store) SetSourceState(ctx context.Context, sourceID string, fetchedAt time.Time, fetchErr error) error {
 	errMsg := ""
@@ -241,6 +259,7 @@ func (s *Store) GetSourceState(ctx context.Context, sourceID string) (time.Time,
 // ItemFilter holds optional filter criteria for LoadItems.
 type ItemFilter struct {
 	UnreadOnly bool
+	SavedOnly  bool
 	SourceID   string
 	Tag        string
 }
@@ -251,6 +270,9 @@ func (f ItemFilter) toSQL() (string, []any) {
 
 	if f.UnreadOnly {
 		clauses = append(clauses, "read = 0")
+	}
+	if f.SavedOnly {
+		clauses = append(clauses, "saved = 1")
 	}
 	if f.SourceID != "" {
 		clauses = append(clauses, "source_id = ?")

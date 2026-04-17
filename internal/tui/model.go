@@ -127,13 +127,25 @@ func New(store *core.Store, scheduler *core.Scheduler, ctx context.Context, noCo
 
 func (m *Model) updateListData() {
 	var listItems []list.Item
-	sourceID := m.activeTabSourceID()
-	for _, it := range m.allItems {
-		if sourceID == "" || it.SourceID == sourceID {
-			listItems = append(listItems, item{it})
+	if m.isSavedTab() {
+		for _, it := range m.allItems {
+			if it.Saved {
+				listItems = append(listItems, item{it})
+			}
+		}
+	} else {
+		sourceID := m.activeTabSourceID()
+		for _, it := range m.allItems {
+			if sourceID == "" || it.SourceID == sourceID {
+				listItems = append(listItems, item{it})
+			}
 		}
 	}
 	m.list.SetItems(listItems)
+}
+
+func (m Model) isSavedTab() bool {
+	return m.activeTab == len(m.tabSources())+1
 }
 
 func (m Model) Init() tea.Cmd {
@@ -251,10 +263,25 @@ func (m Model) handleListKey(msg tea.KeyMsg) (Model, tea.Cmd) {
 			m.list.Select(0)
 		}
 	case "right":
-		if m.activeTab < len(m.tabSources()) {
+		if m.activeTab < len(m.tabSources())+1 {
 			m.activeTab++
 			m.updateListData()
 			m.list.Select(0)
+		}
+	case "b":
+		if i, ok := m.list.SelectedItem().(item); ok {
+			newSaved, err := m.store.ToggleSaved(m.ctx, i.inner.ID)
+			if err != nil {
+				log.Printf("tui: toggle saved %s: %v", i.inner.ID, err)
+			} else {
+				for idx := range m.allItems {
+					if m.allItems[idx].ID == i.inner.ID {
+						m.allItems[idx].Saved = newSaved
+						break
+					}
+				}
+				m.updateListData()
+			}
 		}
 	case "a":
 		if cfg, err := config.Load(m.cfgPath); err == nil {
@@ -281,6 +308,21 @@ func (m Model) handleDetailKey(msg tea.KeyMsg) (Model, tea.Cmd) {
 	case "esc", "backspace":
 		m.mode = viewList
 		m.selectedItem = nil
+	case "b":
+		if m.selectedItem != nil {
+			newSaved, err := m.store.ToggleSaved(m.ctx, m.selectedItem.ID)
+			if err != nil {
+				log.Printf("tui: toggle saved %s: %v", m.selectedItem.ID, err)
+			} else {
+				m.selectedItem.Saved = newSaved
+				for idx := range m.allItems {
+					if m.allItems[idx].ID == m.selectedItem.ID {
+						m.allItems[idx].Saved = newSaved
+						break
+					}
+				}
+			}
+		}
 	case "o":
 		if m.selectedItem != nil { openURL(m.selectedItem.URL) }
 	case "q", "ctrl+c": return m, tea.Quit
@@ -354,6 +396,15 @@ func (m Model) renderTabBar() string {
 		if m.activeTab == i+1 { items = append(items, styles.TabActiveStyle.Render(src.name))
 		} else { items = append(items, styles.TabInactiveStyle.Render(src.name)) }
 	}
+
+	savedIdx := len(tabs) + 1
+	savedLabel := "★ Saved"
+	if m.activeTab == savedIdx {
+		items = append(items, styles.TabActiveStyle.Render(savedLabel))
+	} else {
+		items = append(items, styles.TabInactiveStyle.Render(savedLabel))
+	}
+
 	return strings.Join(items, " ")
 }
 
@@ -361,9 +412,9 @@ func (m Model) renderHelp() string {
 	var hints []string
 	switch m.mode {
 	case viewList:
-		hints = []string{"enter: open", "←/→: tabs", "a: add source", "s: settings", "r: refresh", "/: search", "q: quit"}
+		hints = []string{"enter: open", "←/→: tabs", "b: bookmark", "a: add source", "s: settings", "r: refresh", "/: search", "q: quit"}
 	case viewDetail:
-		hints = []string{"esc: back", "o: open in browser", "q: quit"}
+		hints = []string{"esc: back", "b: bookmark", "o: open in browser", "q: quit"}
 	case viewSetup:
 		switch m.setupPhase {
 		case setupPhaseManage:

@@ -31,6 +31,8 @@ func (d itemDelegate) Render(w io.Writer, m list.Model, index int, listItem list
 	prefix := "○ "
 	if isSelected {
 		prefix = "● "
+	} else if item.Saved {
+		prefix = "★ "
 	} else if item.Read {
 		prefix = "  "
 	}

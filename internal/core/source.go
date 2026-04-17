@@ -30,5 +30,6 @@ type Item struct {
 	PublishedAt time.Time
 	SeenAt      time.Time
 	Read        bool
+	Saved       bool
 	Metadata    map[string]any
 }

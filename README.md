@@ -23,6 +23,7 @@ Sources can be added or removed directly from the TUI. Changes take effect immed
 - **Four built-in source types** — Reddit (public RSS, no key required), GitHub Issues & PRs (REST API v3), Kaggle datasets (API v1), and any RSS/Atom feed
 - **Concurrent polling** — each source runs in its own goroutine with an independent schedule; one slow or failing source never blocks others
 - **Persistent read/unread state** — items are stored in a local SQLite database; an unread badge in the header updates in real time
+- **Bookmarks** — press `b` from the list or detail view to save an item for later; bookmarked items show a `★` prefix and are collected in a dedicated **Saved** tab
 - **Source tab bar** — switch between a unified "All" view and per-source tabs with `←`/`→`
 - **Incremental title search** — press `/` and type; results filter as you go
 - **Detail view** — full summary, URL, tags, and source metadata; press `o` to open in the system browser
@@ -201,7 +202,8 @@ poll_interval = "1h"
 | `j` / `↓` | Move cursor down |
 | `k` / `↑` | Move cursor up |
 | `Enter` | Open detail view and mark item as read |
-| `←` / `→` | Switch source tabs |
+| `b` | Toggle bookmark (★ indicator; appears in the Saved tab) |
+| `←` / `→` | Switch source tabs (including the Saved tab) |
 | `/` | Start incremental title search |
 | `a` | Open Sources screen (add / delete sources) |
 | `s` | Open Settings screen (reset database) |
@@ -212,6 +214,7 @@ poll_interval = "1h"
 
 | Key | Action |
 |-----|--------|
+| `b` | Toggle bookmark |
 | `o` | Open item URL in the system browser |
 | `Esc` / `Backspace` | Return to list |
 | `q` / `Ctrl+C` | Quit |
