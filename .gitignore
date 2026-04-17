@@ -1,0 +1,24 @@
+# Build output
+/radar
+/bin/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Local config (keep example, ignore real configs)
+radar.toml
+!radar.toml.example
+
+# OS/editor artifacts
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Go test artifacts
+*.test
+*.out
+coverage.out
