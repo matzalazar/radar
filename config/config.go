@@ -130,6 +130,8 @@ func (c *Config) validate() error {
 			if src.URL == "" {
 				return fmt.Errorf("config: source[%d] (%s): rss source requires url", i, src.Name)
 			}
+		case "thn":
+			// no extra fields required
 		default:
 			return fmt.Errorf("config: source[%d]: unknown type %q", i, src.Type)
 		}

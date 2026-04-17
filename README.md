@@ -4,6 +4,8 @@
 ![License](https://img.shields.io/badge/license-MIT-A7C080?style=flat-square)
 ![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macOS%20%7C%20windows-859289?style=flat-square)
 
+![radar screenshot](assets/screenshot.png)
+
 The next side project, open-source contribution, or dataset worth exploring is out there — scattered across browser tabs you never get around to checking.
 
 radar is a keyboard-driven terminal feed aggregator that pulls Reddit, GitHub Issues, Kaggle datasets, and RSS/Atom feeds into one distraction-free TUI. No ads, no algorithmic ranking, no tab switching — just the signal you configured, arriving on its own schedule.

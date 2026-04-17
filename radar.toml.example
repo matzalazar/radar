@@ -37,10 +37,10 @@ db_path = "~/.local/share/radar/radar.db"
 
 [[sources]]
 type          = "reddit"
-name          = "r/golang"
-subreddit     = "golang"
+name          = "r/AppIdeas"
+subreddit     = "AppIdeas"
 poll_interval = "30m"
-tags          = ["go"]
+tags          = ["ideas"]
 
 [[sources]]
 type          = "reddit"
@@ -78,12 +78,12 @@ tags          = ["go", "tui", "oss"]
 
 [[sources]]
 type          = "github_issues"
-name          = "Go Proposals"
-owner         = "golang"
-repo          = "go"
-labels        = ["Proposal-Accepted"]
+name          = "Scikit Learn"
+owner         = "scikit-learn"
+repo          = "scikit-learn"
+labels        = ["help wanted", "good first issue"]
 poll_interval = "12h"
-tags          = ["go", "language"]
+tags          = ["ml", "python", "oss"]
 
 
 # ── Kaggle datasets ────────────────────────────────────────────────────────────
@@ -137,13 +137,6 @@ tags          = ["cybersecurity", "news"]
 # Fetches items from any standard RSS 2.0 or Atom 1.0 feed.
 #
 #   url – full URL of the feed
-
-[[sources]]
-type          = "rss"
-name          = "The Go Blog"
-url           = "https://go.dev/blog/feed.atom"
-poll_interval = "1h"
-tags          = ["go"]
 
 [[sources]]
 type          = "rss"
