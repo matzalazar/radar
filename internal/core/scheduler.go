@@ -30,6 +30,9 @@ type Scheduler struct {
 	mu            sync.RWMutex // protects sources and sourceCancels
 	sources       []Source
 	sourceCancels map[string]context.CancelFunc
+	// FetchTimeout caps each individual Fetch call. Defaults to 30s.
+	// Override in tests to keep test durations short.
+	FetchTimeout time.Duration
 }
 
 // NewScheduler creates a Scheduler for the given sources.
@@ -146,7 +149,11 @@ func (s *Scheduler) pollLoop(ctx context.Context, src Source, pollOnStartup bool
 }
 
 func (s *Scheduler) fetchOnce(ctx context.Context, src Source) {
-	fetchCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	timeout := s.FetchTimeout
+	if timeout == 0 {
+		timeout = 30 * time.Second
+	}
+	fetchCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	fetchedAt := time.Now()
