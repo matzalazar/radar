@@ -384,21 +384,3 @@ Tests cover the config parser, the SQLite store, and the source factory. Run wit
 ## License
 
 MIT — see [LICENSE](LICENSE).
-.
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-nt installed)
-make coverage  # open HTML coverage report
-```
-
-Tests cover the config parser, the SQLite store, and the source factory. Run with `-race` in CI.
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
