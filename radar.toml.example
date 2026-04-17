@@ -122,6 +122,17 @@ poll_interval = "12h"
 tags          = ["ml", "cv"]
 
 
+# ── The Hacker News ────────────────────────────────────────────────────────────
+# Fetches the latest cybersecurity news from The Hacker News.
+# No configuration required beyond the poll interval.
+
+[[sources]]
+type          = "thn"
+name          = "The Hacker News"
+poll_interval = "3h"
+tags          = ["cybersecurity", "news"]
+
+
 # ── RSS / Atom ─────────────────────────────────────────────────────────────────
 # Fetches items from any standard RSS 2.0 or Atom 1.0 feed.
 #

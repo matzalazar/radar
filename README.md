@@ -20,7 +20,7 @@ Sources can be added or removed directly from the TUI. Changes take effect immed
 
 ## Features
 
-- **Four built-in source types** — Reddit (public RSS, no key required), GitHub Issues & PRs (REST API v3), Kaggle datasets (API v1), and any RSS/Atom feed
+- **Five built-in source types** — Reddit (public RSS, no key required), GitHub Issues & PRs (REST API v3), Kaggle datasets (API v1), The Hacker News, and any RSS/Atom feed
 - **Concurrent polling** — each source runs in its own goroutine with an independent schedule; one slow or failing source never blocks others
 - **Persistent read/unread state** — items are stored in a local SQLite database; an unread badge in the header updates in real time
 - **Bookmarks** — press `b` from the list or detail view to save an item for later; bookmarked items show a `★` prefix and are collected in a dedicated **Saved** tab
@@ -374,6 +374,24 @@ make build     # compile to ./radar
 make test      # run all tests
 make vet       # go vet
 make lint      # golangci-lint (requires golangci-lint installed)
+make coverage  # open HTML coverage report
+```
+
+Tests cover the config parser, the SQLite store, and the source factory. Run with `-race` in CI.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+nt installed)
 make coverage  # open HTML coverage report
 ```
 

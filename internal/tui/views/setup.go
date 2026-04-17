@@ -60,6 +60,11 @@ func FormFieldsFor(srcType string) []FormField {
 			{Label: "URL", Required: true},
 			{Label: "Poll interval", Value: "1h"},
 		}
+	case "thn":
+		return []FormField{
+			{Label: "Name", Required: true, Value: "The Hacker News"},
+			{Label: "Poll interval", Value: "3h"},
+		}
 	}
 	return nil
 }

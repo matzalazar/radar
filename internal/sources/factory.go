@@ -38,6 +38,8 @@ func SourceIDFor(cfg config.SourceConfig) string {
 		return fmt.Sprintf("kaggle:%s", cfg.Search)
 	case "rss":
 		return fmt.Sprintf("rss:%s", cfg.URL)
+	case "thn":
+		return "thn:feed"
 	default:
 		return cfg.Type + ":" + cfg.Name
 	}
@@ -56,6 +58,8 @@ func BuildSource(cfg config.SourceConfig) (core.Source, error) {
 		return NewKaggleSource(cfg.Name, cfg.Search, cfg.Username, cfg.Key, cfg.PollInterval.Duration, nil, nil)
 	case "rss":
 		return NewRSSSource(cfg.Name, cfg.URL, cfg.PollInterval.Duration, nil, nil), nil
+	case "thn":
+		return NewRSSSource(cfg.Name, "https://feeds.feedburner.com/TheHackersNews", cfg.PollInterval.Duration, nil, nil), nil
 	default:
 		return nil, fmt.Errorf("sources: unknown type %q", cfg.Type)
 	}

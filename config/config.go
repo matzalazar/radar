@@ -251,6 +251,8 @@ func formatSourceBlock(src SourceConfig) string {
 		}
 	case "rss":
 		sb.WriteString(fmt.Sprintf("url           = %q\n", src.URL))
+	case "thn":
+		// no extra fields for thn
 	}
 	return sb.String()
 }
@@ -260,6 +262,11 @@ func expandHome(path string) string {
 		home, err := os.UserHomeDir()
 		if err == nil {
 			return home + path[1:]
+		}
+	}
+	return path
+}
+eturn home + path[1:]
 		}
 	}
 	return path
