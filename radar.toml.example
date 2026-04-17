@@ -1,0 +1,148 @@
+# radar.toml — configuration file for radar
+#
+# Copy this file to one of the following locations (checked in order):
+#   1. $RADAR_CONFIG          (environment variable, explicit path)
+#   2. ./radar.toml           (current working directory)
+#   3. $XDG_CONFIG_HOME/radar/radar.toml
+#   4. ~/.config/radar/radar.toml   ← recommended default
+#
+# You can also manage sources directly from the TUI (press `a`).
+
+# ─── General ───────────────────────────────────────────────────────────────────
+
+[general]
+# Fetch all sources immediately when radar starts, in addition to the normal
+# poll schedule. Useful if you want fresh data on every launch.
+poll_on_startup = true
+
+# Path to the SQLite database. Tilde (~) expands to your home directory.
+db_path = "~/.local/share/radar/radar.db"
+
+
+# ─── Sources ───────────────────────────────────────────────────────────────────
+#
+# Each [[sources]] block defines one data source. Common fields:
+#
+#   type           – required. One of: reddit | github_issues | kaggle | rss
+#   name           – required. Label shown in the TUI tab bar and item list.
+#   poll_interval  – required. How often to fetch. Go duration: "15m", "1h", "6h".
+#   tags           – optional. Strings attached to every item from this source.
+
+
+# ── Reddit ─────────────────────────────────────────────────────────────────────
+# Fetches new posts via the public subreddit RSS feed.
+# No API key or account required.
+#
+#   subreddit – the subreddit name without /r/
+
+[[sources]]
+type          = "reddit"
+name          = "r/golang"
+subreddit     = "golang"
+poll_interval = "30m"
+tags          = ["go"]
+
+[[sources]]
+type          = "reddit"
+name          = "r/MachineLearning"
+subreddit     = "MachineLearning"
+poll_interval = "1h"
+tags          = ["ml", "research"]
+
+
+# ── GitHub Issues & PRs ────────────────────────────────────────────────────────
+# Fetches open issues from a GitHub repository using the REST API v3.
+# Pull requests are included automatically (GitHub exposes them at the same
+# endpoint as issues).
+#
+#   owner   – GitHub username or organisation
+#   repo    – repository name
+#   labels  – optional; filter to issues carrying ALL listed labels
+#   token   – optional personal access token
+#             Without token: 60 requests/hour (unauthenticated)
+#             With token:  5,000 requests/hour + access to private repos
+#
+# SECURITY: if you set a token, restrict file permissions:
+#   chmod 600 ~/.config/radar/radar.toml
+# Never commit a config file containing a token to version control.
+
+[[sources]]
+type          = "github_issues"
+name          = "Bubble Tea"
+owner         = "charmbracelet"
+repo          = "bubbletea"
+labels        = ["help wanted", "good first issue"]
+poll_interval = "2h"
+tags          = ["go", "tui", "oss"]
+# token       = "ghp_yourPersonalAccessTokenHere"
+
+[[sources]]
+type          = "github_issues"
+name          = "Go Proposals"
+owner         = "golang"
+repo          = "go"
+labels        = ["Proposal-Accepted"]
+poll_interval = "12h"
+tags          = ["go", "language"]
+
+
+# ── Kaggle datasets ────────────────────────────────────────────────────────────
+# Fetches datasets from the Kaggle API v1, sorted by "hottest".
+# Requires a free Kaggle account and API key.
+#
+#   search – optional free-text query to filter datasets
+#
+# Credential resolution order (first complete pair wins):
+#   1. username / key fields in this block      (shown commented below)
+#   2. KAGGLE_USERNAME / KAGGLE_KEY env vars
+#   3. ~/.kaggle/kaggle.json                    ← recommended; keeps secrets out of here
+#
+# To obtain ~/.kaggle/kaggle.json:
+#   1. Sign in at https://kaggle.com → Settings → API → Create New Token
+#   2. mkdir -p ~/.kaggle && mv ~/Downloads/kaggle.json ~/.kaggle/
+#   3. chmod 600 ~/.kaggle/kaggle.json
+#
+# If credentials cannot be resolved, this source is skipped at startup
+# with a warning; all other sources continue normally.
+
+[[sources]]
+type          = "kaggle"
+name          = "NLP datasets"
+search        = "nlp text classification"
+poll_interval = "6h"
+tags          = ["ml", "nlp"]
+# username    = "your_kaggle_username"   # optional — prefer ~/.kaggle/kaggle.json
+# key         = "your_kaggle_api_key"    # optional — prefer ~/.kaggle/kaggle.json
+
+[[sources]]
+type          = "kaggle"
+name          = "Computer Vision"
+search        = "image classification pytorch"
+poll_interval = "12h"
+tags          = ["ml", "cv"]
+
+
+# ── RSS / Atom ─────────────────────────────────────────────────────────────────
+# Fetches items from any standard RSS 2.0 or Atom 1.0 feed.
+#
+#   url – full URL of the feed
+
+[[sources]]
+type          = "rss"
+name          = "The Go Blog"
+url           = "https://go.dev/blog/feed.atom"
+poll_interval = "1h"
+tags          = ["go"]
+
+[[sources]]
+type          = "rss"
+name          = "Hacker News"
+url           = "https://news.ycombinator.com/rss"
+poll_interval = "15m"
+
+[[sources]]
+type          = "rss"
+name          = "arXiv CS.LG"
+url           = "https://rss.arxiv.org/rss/cs.LG"
+poll_interval = "6h"
+tags          = ["ml", "research", "papers"]
