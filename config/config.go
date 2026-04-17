@@ -266,8 +266,3 @@ func expandHome(path string) string {
 	}
 	return path
 }
-eturn home + path[1:]
-		}
-	}
-	return path
-}
